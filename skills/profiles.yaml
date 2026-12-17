@@ -1,0 +1,8 @@
+defaults: [research-core, academic-writing, citation-safety, humanizer-id, anti-ai-slop, document-validation, pdf-layout-validation, human-review-gate]
+profiles:
+  sempro: [research-core, academic-writing, literature-review, citation-safety, humanizer-id, anti-ai-slop, document-validation, pdf-layout-validation]
+  proposal: [research-core, academic-writing, literature-review, citation-safety, humanizer-id, anti-ai-slop, document-validation]
+  chapter-1: [research-core, academic-writing, citation-safety, humanizer-id, anti-ai-slop, document-validation]
+  chapter-2: [research-core, academic-writing, literature-review, citation-safety, humanizer-id, anti-ai-slop, document-validation]
+  chapter-3: [research-core, academic-writing, citation-safety, humanizer-id, anti-ai-slop, document-validation]
+  journal: [research-core, academic-writing, literature-review, citation-safety, humanizer-id, anti-ai-slop, document-validation]

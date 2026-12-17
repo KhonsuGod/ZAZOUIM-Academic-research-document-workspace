@@ -1,0 +1,68 @@
+\documentclass[a4paper,12pt]{article}
+\usepackage{fontspec}
+\usepackage{geometry}
+\usepackage{setspace}
+\usepackage{fancyhdr}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage{amsmath,amssymb}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{float}
+\usepackage{siunitx}
+\usepackage{tikz}
+\usepackage{hyperref}
+\usepackage{cleveref}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage[backend=biber,style=apa]{biblatex}
+\addbibresource{latex-smoke.bib}
+
+\geometry{margin=2.5cm}
+\onehalfspacing
+\pagestyle{fancy}
+\fancyhead[L]{Zazouim smoke test}
+\fancyhead[R]{\thepage}
+
+\title{Zazouim LaTeX Smoke Test}
+\author{Academic Toolchain}
+\date{\today}
+
+\begin{document}
+\maketitle
+\section{Persamaan dan sitasi}
+Contoh persamaan:
+\begin{equation}
+  E = mc^2.
+  \label{eq:energy}
+\end{equation}
+Rujukan ke persamaan \cref{eq:energy} dan sumber \parencite{knuth1984}.
+
+\section{Tabel dan gambar}
+\begin{table}[H]
+  \centering
+  \caption{Data smoke test}
+  \begin{tabular}{l S}
+    \toprule
+    Item & {Nilai} \\
+    \midrule
+    Alpha & 1.25 \\
+    Beta & 2.50 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}
+    \draw[->] (0,0) -- (3,0) node[right] {$x$};
+    \draw[->] (0,0) -- (0,2) node[above] {$y$};
+    \draw[blue,thick] (0,0) .. controls (1,1.8) and (2,0.4) .. (3,1.5);
+  \end{tikzpicture}
+  \caption{Diagram yang dirender dengan TikZ.}
+\end{figure}
+
+\printbibliography
+\end{document}

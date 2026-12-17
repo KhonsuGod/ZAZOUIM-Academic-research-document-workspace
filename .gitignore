@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.env
+projects/*/output/
+projects/*/sources/
+vendor/skills/*
+*.log
+*.egg-info/
+build/
+tests/output/
+tmp-convert-test/
+tests/fixtures/$out/

@@ -1,0 +1,266 @@
+[
+  {
+    "name": "sciwrite",
+    "url": "https://github.com/labarba/sciwrite",
+    "present": true,
+    "license_files": [
+      "LICENSE",
+      "LICENSE-CODE"
+    ],
+    "status": "LICENSE_FILE_FOUND"
+  },
+  {
+    "name": "academic-writing-agents",
+    "url": "https://github.com/andrehuang/academic-writing-agents",
+    "present": true,
+    "license_files": [
+      "LICENSE"
+    ],
+    "status": "LICENSE_FILE_FOUND"
+  },
+  {
+    "name": "thesis-writing-skill",
+    "url": "https://github.com/santifs/thesis-writing-skill",
+    "present": true,
+    "license_files": [
+      "LICENSE"
+    ],
+    "status": "LICENSE_FILE_FOUND"
+  },
+  {
+    "name": "research-agent-skills",
+    "url": "https://github.com/KalarisLabs/research-agent-skills",
+    "present": true,
+    "license_files": [
+      "LICENSE",
+      "LICENSES"
+    ],
+    "status": "LICENSE_FILE_FOUND"
+  },
+  {
+    "name": "codex-research-skills",
+    "url": "https://github.com/pa4uslf/codex-research-skills",
+    "present": true,
+    "license_files": [
+      "LICENSE",
+      "NOTICE.md"
+    ],
+    "status": "LICENSE_FILE_FOUND"
+  },
+  {
+    "name": "academic-writing-toolkit",
+    "url": "https://github.com/yha9806/academic-writing-toolkit",
+    "present": true,
+    "license_files": [
+      "LICENSE"
+    ],
+    "status": "LICENSE_FILE_FOUND"
+  },
+  {
+    "name": "academic-research-skills",
+    "url": "https://github.com/Imbad0202/academic-research-skills",
+    "present": true,
+    "license_files": [
+      "LICENSE",
+      "NOTICE.md"
+    ],
+    "status": "LICENSE_FILE_FOUND"
+  },
+  {
+    "name": "humanizer",
+    "url": "https://github.com/blader/humanizer",
+    "present": true,
+    "license_files": [
+      "LICENSE"
+    ],
+    "status": "LICENSE_FILE_FOUND"
+  },
+  {
+    "name": "anti-slop-writing",
+    "url": "https://github.com/adewale/anti-slop-writing",
+    "present": true,
+    "license_files": [
+      "LICENSE"
+    ],
+    "status": "LICENSE_FILE_FOUND"
+  },
+  {
+    "name": "anti-ai-slop",
+    "url": "https://github.com/misbahsy/anti-ai-slop",
+    "present": true,
+    "license_files": [
+      "LICENSE"
+    ],
+    "status": "LICENSE_FILE_FOUND"
+  },
+  {
+    "name": "anti-slop-ui",
+    "url": "https://github.com/miqdadbadjuber/anti-slop",
+    "present": true,
+    "license_files": [
+      "LICENSE"
+    ],
+    "status": "LICENSE_FILE_FOUND"
+  },
+  {
+    "name": "ui-ux-pro-max-skill",
+    "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill",
+    "present": true,
+    "license_files": [
+      "LICENSE"
+    ],
+    "status": "LICENSE_FILE_FOUND"
+  },
+  {
+    "name": "hallmark",
+    "url": "https://github.com/Nutlope/hallmark",
+    "present": true,
+    "license_files": [
+      "LICENSE"
+    ],
+    "status": "LICENSE_FILE_FOUND"
+  },
+  {
+    "name": "academic-humanizer",
+    "url": "https://github.com/mbagoezmiftah/Academic-Humanizer",
+    "present": true,
+    "license_files": [
+      "LICENSE"
+    ],
+    "status": "LICENSE_FILE_FOUND"
+  },
+  {
+    "name": "writing-skills",
+    "url": "https://github.com/msimchowitz/writing-skills",
+    "present": true,
+    "license_files": [
+      "LICENSE"
+    ],
+    "status": "LICENSE_FILE_FOUND"
+  },
+  {
+    "name": "writing-skills-mulosbron",
+    "url": "https://github.com/mulosbron/writing-skills",
+    "present": true,
+    "license_files": [],
+    "status": "REVIEW_REQUIRED"
+  },
+  {
+    "name": "humanizer-id",
+    "url": "https://github.com/apissaj/humanizer-id",
+    "present": true,
+    "license_files": [
+      "LICENSE"
+    ],
+    "status": "LICENSE_FILE_FOUND"
+  },
+  {
+    "name": "anthropic-skills",
+    "url": "https://github.com/anthropics/skills",
+    "present": true,
+    "license_files": [],
+    "status": "REVIEW_REQUIRED"
+  },
+  {
+    "name": "latex-document-skill",
+    "url": "https://github.com/ndpvt-web/latex-document-skill",
+    "present": true,
+    "license_files": [],
+    "status": "REVIEW_REQUIRED"
+  },
+  {
+    "name": "typst-skills",
+    "url": "https://github.com/apcamargo/typst-skills",
+    "present": true,
+    "license_files": [],
+    "status": "REVIEW_REQUIRED"
+  },
+  {
+    "name": "latex-paper-skills",
+    "url": "https://github.com/yunshenwuchuxun/latex-paper-skills",
+    "present": true,
+    "license_files": [
+      "LICENSE"
+    ],
+    "status": "LICENSE_FILE_FOUND"
+  },
+  {
+    "name": "ponytail",
+    "url": "https://github.com/DietrichGebert/ponytail",
+    "present": true,
+    "license_files": [
+      "LICENSE"
+    ],
+    "status": "LICENSE_FILE_FOUND"
+  },
+  {
+    "name": "caveman",
+    "url": "https://github.com/JuliusBrussee/caveman",
+    "present": true,
+    "license_files": [
+      "LICENSE",
+      "LICENSE-MIT",
+      "NOTICE"
+    ],
+    "status": "LICENSE_FILE_FOUND"
+  },
+  {
+    "name": "superpowers",
+    "url": "https://github.com/obra/superpowers",
+    "present": true,
+    "license_files": [
+      "LICENSE"
+    ],
+    "status": "LICENSE_FILE_FOUND"
+  },
+  {
+    "name": "agent-toolkit",
+    "url": "https://github.com/softaworks/agent-toolkit",
+    "present": true,
+    "license_files": [
+      "LICENSE"
+    ],
+    "status": "LICENSE_FILE_FOUND"
+  },
+  {
+    "name": "julius-skills",
+    "url": "https://github.com/JuliusBrussee/skills",
+    "present": true,
+    "license_files": [
+      "LICENSE"
+    ],
+    "status": "LICENSE_FILE_FOUND"
+  },
+  {
+    "name": "openai-skills",
+    "url": "https://github.com/openai/skills",
+    "present": true,
+    "license_files": [],
+    "status": "REVIEW_REQUIRED"
+  },
+  {
+    "name": "openai-plugins",
+    "url": "https://github.com/openai/plugins",
+    "present": true,
+    "license_files": [],
+    "status": "REVIEW_REQUIRED"
+  },
+  {
+    "name": "academic-research-skills-codex",
+    "url": "https://github.com/Imbad0202/academic-research-skills-codex",
+    "present": true,
+    "license_files": [
+      "LICENSE"
+    ],
+    "status": "LICENSE_FILE_FOUND"
+  },
+  {
+    "name": "codex-claude-academic-skills",
+    "url": "https://github.com/zLanqing/codex-claude-academic-skills",
+    "present": true,
+    "license_files": [
+      "LICENSE"
+    ],
+    "status": "LICENSE_FILE_FOUND"
+  }
+]

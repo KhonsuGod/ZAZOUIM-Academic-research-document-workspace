@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "zazouim"
+version = "0.1.0"
+description = "Cross-platform academic research and document engineering workspace"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+authors = [{name = "Khonsu El Amun / El Amun Family"}]
+dependencies = []
+
+[project.optional-dependencies]
+gui = ["streamlit>=1.40"]
+dev = ["pytest>=8", "ruff>=0.8"]
+
+[project.scripts]
+zazouim = "zazouim.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["zazouim*"]
+
+[tool.setuptools.package-data]
+zazouim = ["assets/*.html"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+norecursedirs = ["vendor", ".venv", "build", "dist"]
