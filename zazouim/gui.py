@@ -172,15 +172,25 @@ def page(
     .start {{ display: inline-flex; align-items: center; justify-content: center; min-width: 142px; border: 1px solid var(--lunar-paper); border-radius: 999px; padding: 16px 24px; color: var(--lunar-night); background: var(--lunar-paper); font-weight: 800; letter-spacing: .08em; transition: transform 160ms ease-out, background 160ms ease-out, color 160ms ease-out; }}
     .start:hover {{ transform: translateY(-3px); color: var(--code); background: var(--lunar-paper); }}
     .start:focus-visible {{ outline-color: var(--signal); }}
-    .auth {{ min-height: 100vh; padding: 72px 0; background: var(--paper); }}
-    .auth-grid {{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; max-width: 900px; margin: 36px auto 0; }}
-    .auth-panel {{ border: 1px solid var(--line); background: var(--panel); padding: clamp(24px, 4vw, 42px); }}
-    .auth-panel h1 {{ margin: 12px 0 10px; font: 500 clamp(34px, 5vw, 64px)/.98 var(--serif); letter-spacing: -.06em; }}
-    .auth-panel h2 {{ margin: 12px 0 8px; font: 500 30px var(--serif); letter-spacing: -.04em; }}
-    .auth-panel p {{ color: var(--muted); line-height: 1.55; }}
-    .auth-note {{ max-width: 640px; color: var(--muted); line-height: 1.55; }}
-    .auth-submit {{ width: 100%; margin-top: 24px; border: 1px solid var(--accent); padding: 14px 18px; color: var(--code); background: var(--accent); font-weight: 750; }}
+    .auth {{ min-height: 100vh; padding: 28px 0 64px; background: var(--paper); }}
+    .auth-topline {{ display: flex; justify-content: space-between; align-items: center; padding: 0 0 22px; border-bottom: 1px solid var(--line); font-size: 12px; }}
+    .auth-layout {{ display: grid; grid-template-columns: minmax(0, 1fr) minmax(340px, 420px); gap: clamp(56px, 10vw, 160px); align-items: center; min-height: calc(100vh - 150px); }}
+    .auth-intro {{ max-width: 600px; }}
+    .auth-intro h1 {{ max-width: 9ch; margin: 0 0 24px; font: 500 clamp(52px, 7vw, 104px)/.88 var(--serif); letter-spacing: -.07em; overflow-wrap: break-word; }}
+    .auth-intro p {{ max-width: 38ch; margin: 0; color: var(--muted); font-size: 17px; line-height: 1.6; }}
+    .auth-trace {{ display: grid; gap: 10px; margin-top: 52px; border-top: 1px solid var(--line); padding-top: 16px; color: var(--accent); font: 11px var(--mono); }}
+    .auth-trace span:last-child {{ color: var(--muted); }}
+    .auth-panel {{ border-top: 1px solid var(--ink); background: var(--panel); padding: 28px 28px 24px; }}
+    .auth-panel h2 {{ margin: 12px 0 8px; font: 500 34px var(--serif); letter-spacing: -.04em; }}
+    .auth-panel p {{ margin-bottom: 0; color: var(--muted); line-height: 1.55; }}
+    .auth-panel form {{ display: block; }}
+    .auth-panel input[type=password] {{ width: 100%; margin-top: 8px; border: 1px solid var(--line); border-radius: 0; padding: 14px 16px; color: var(--ink); background: var(--field); }}
+    .auth-submit {{ width: 100%; margin-top: 24px; border: 1px solid var(--accent); padding: 15px 18px; color: var(--code); background: var(--accent); font-weight: 750; }}
     .auth-submit:hover {{ background: var(--accent-dark); }}
+    .auth-register {{ margin-top: 28px; border-top: 1px solid var(--line); padding-top: 18px; }}
+    .auth-register summary {{ cursor: pointer; color: var(--accent); font-size: 13px; }}
+    .auth-register form {{ padding-top: 8px; }}
+    .auth-layout .notice {{ grid-column: 1 / -1; }}
     .account {{ display: inline-flex; align-items: center; gap: 12px; color: var(--muted); }}
     .logout {{ border: 0; padding: 0; color: var(--accent); background: transparent; font-size: 12px; }}
     .workspace {{ min-height: 100vh; padding-bottom: 72px; background: var(--paper); }}
@@ -221,7 +231,7 @@ def page(
     .notice {{ grid-column: 1 / -1; border: 1px solid var(--line); padding: 20px; background: var(--panel); }}
     .notice h2 {{ margin-top: 0; }}
     pre {{ overflow: auto; padding: 16px; color: var(--signal); background: var(--code); font: 12px/1.55 var(--mono); }}
-    @media (max-width: 780px) {{ .shell {{ width: min(100% - 32px, 620px); }} .topline {{ padding: 16px 0; }} .lunar-wrap {{ width: min(88vw, 520px); }} .workspace-head {{ display: block; padding-top: 40px; }} .workspace-intro {{ margin-top: 24px; }} form {{ display: block; }} .panel {{ margin-bottom: 16px; }} }}
+    @media (max-width: 780px) {{ .shell {{ width: min(100% - 32px, 620px); }} .topline, .auth-topline {{ padding: 16px 0; }} .lunar-wrap {{ width: min(88vw, 520px); }} .auth {{ padding-top: 0; }} .auth-layout {{ display: block; min-height: 0; padding: 64px 0 24px; }} .auth-intro h1 {{ max-width: 10ch; font-size: clamp(48px, 15vw, 76px); }} .auth-intro p {{ font-size: 16px; }} .auth-trace {{ margin-top: 32px; }} .auth-panel {{ margin-top: 56px; padding: 24px 20px 20px; }} .workspace-head {{ display: block; padding-top: 40px; }} .workspace-intro {{ margin-top: 24px; }} form {{ display: block; }} .panel {{ margin-bottom: 16px; }} }}
     @media (prefers-reduced-motion: reduce) {{ *, *::before, *::after {{ animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .01ms !important; }} }}
   </style>
 </head>
@@ -237,11 +247,10 @@ def page(
 
   <section class="auth" id="auth"{auth_hidden}>
     <div class="shell">
-      <div class="topline"><span class="wordmark">ZAZOUIM</span><span class="edition">Akun lokal / {account_label}</span></div>
-      <div class="auth-grid">
-        <section class="auth-panel"><div class="panel-index">Akun lokal</div><h1>Masuk dulu.<br>Kerjaan tetap tersimpan.</h1><p class="auth-note">Akun ini hanya berlaku di komputer ini. Password tidak disimpan sebagai teks biasa.</p></section>
-        <section class="auth-panel"><h2>Masuk</h2><p>Kalau sudah pernah membuat akun di perangkat ini.</p><form method="post" action="/auth"><input type="hidden" name="action" value="auth"><input type="hidden" name="auth_action" value="login"><label class="field">Nama pengguna<input type="text" name="username" autocomplete="username" required></label><label class="field">Password<input type="password" name="password" autocomplete="current-password" required></label><button class="auth-submit" type="submit">Masuk ke workspace</button></form></section>
-        <section class="auth-panel"><h2>Daftar</h2><p>Buat profil lokal baru untuk menyimpan sesi dan project.</p><form method="post" action="/auth"><input type="hidden" name="action" value="auth"><input type="hidden" name="auth_action" value="register"><label class="field">Nama pengguna<input type="text" name="username" autocomplete="username" pattern="[a-z0-9][a-z0-9_.-]{2,31}" required></label><label class="field">Password<input type="password" name="password" autocomplete="new-password" minlength="8" required><small>Minimal 8 karakter.</small></label><button class="auth-submit" type="submit">Buat akun lokal</button></form></section>
+      <div class="auth-topline"><span class="wordmark">ZAZOUIM</span><span class="edition">Akun lokal / {account_label}</span></div>
+      <div class="auth-layout">
+        <div class="auth-intro"><h1>Risetmu punya tempat untuk pulang.</h1><p>Masuk dari perangkat ini untuk melanjutkan draft, sumber, dan revisi dari titik terakhir.</p><div class="auth-trace"><span>ruang kerja lokal</span><span>draft tetap di perangkat ini</span></div></div>
+        <section class="auth-panel"><div class="panel-index">Akun lokal</div><h2>Masuk ke Zazouim</h2><p>Gunakan akun yang sudah tersimpan di komputer ini.</p><form method="post" action="/auth"><input type="hidden" name="action" value="auth"><input type="hidden" name="auth_action" value="login"><label class="field">Nama pengguna<input type="text" name="username" autocomplete="username" required></label><label class="field">Password<input type="password" name="password" autocomplete="current-password" required></label><button class="auth-submit" type="submit">Masuk ke workspace</button></form><div class="auth-register"><details><summary>Belum punya akun? Daftar</summary><form method="post" action="/auth"><input type="hidden" name="action" value="auth"><input type="hidden" name="auth_action" value="register"><label class="field">Nama pengguna<input type="text" name="username" autocomplete="username" pattern="[a-z0-9][a-z0-9_.-]{2,31}" required></label><label class="field">Password<input type="password" name="password" autocomplete="new-password" minlength="8" required><small>Minimal 8 karakter.</small></label><button class="auth-submit" type="submit">Buat akun lokal</button></form></details></div></section>
         {message}
       </div>
     </div>
@@ -338,7 +347,8 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         projects_dir = default_projects_dir()
         username = session_user(projects_dir, request_session(self))
-        send_html(self, page(username=username))
+        screen = "auth" if self.path.rstrip("/") == "/auth" else "welcome"
+        send_html(self, page(screen=screen, username=username))
 
     def do_POST(self):
         data, selected, file_bytes, filename = fields(self)
