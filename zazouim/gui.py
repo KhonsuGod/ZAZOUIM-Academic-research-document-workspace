@@ -6,9 +6,17 @@ import json
 import re
 import threading
 import webbrowser
+from http.cookies import SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+from .auth import (
+    authenticate_user,
+    create_session,
+    delete_session,
+    register_user,
+    session_user,
+)
 from .brainstorm import analyze
 from .config import SKILLS_FILE, default_projects_dir
 from .database import recent_projects
@@ -72,9 +80,15 @@ def resume_cards() -> str:
     return f'<section class="resume-panel"><div class="panel-index">Project terakhir</div><h2>Lanjutkan pekerjaan</h2><div class="resume-list">{cards}</div></section>'
 
 
-def page(message: str = "", screen: str = "welcome", resumed_project: Project | None = None, resumed_path: Path | None = None) -> str:
+def page(
+    message: str = "",
+    screen: str = "welcome",
+    resumed_project: Project | None = None,
+    resumed_path: Path | None = None,
+    username: str | None = None,
+) -> str:
     skills = skill_catalog()
-    resumes = resume_cards()
+    resumes = resume_cards() if username else ""
     resume_title = html.escape(resumed_project.title) if resumed_project else ""
     resume_workflow = resumed_project.workflow if resumed_project else "general"
     workflow_values = ("sempro", "proposal", "chapter-1", "chapter-2", "chapter-3", "journal", "general")
@@ -89,8 +103,10 @@ def page(message: str = "", screen: str = "welcome", resumed_project: Project | 
             resume_brainstorm = ""
     form_action = "update" if resumed_project else "create"
     submit_label = "Simpan checkpoint" if resumed_project else "Buat proyek"
-    welcome_hidden = " hidden" if screen == "workspace" else ""
-    workspace_hidden = "" if screen == "workspace" else " hidden"
+    welcome_hidden = " hidden" if screen in {"auth", "workspace"} else ""
+    auth_hidden = "" if screen == "auth" else " hidden"
+    workspace_hidden = "" if screen == "workspace" and username else " hidden"
+    account_label = html.escape(username) if username else "belum masuk"
     return f'''<!doctype html>
 <html lang="id">
 <head>
@@ -156,6 +172,17 @@ def page(message: str = "", screen: str = "welcome", resumed_project: Project | 
     .start {{ display: inline-flex; align-items: center; justify-content: center; min-width: 142px; border: 1px solid var(--lunar-paper); border-radius: 999px; padding: 16px 24px; color: var(--lunar-night); background: var(--lunar-paper); font-weight: 800; letter-spacing: .08em; transition: transform 160ms ease-out, background 160ms ease-out, color 160ms ease-out; }}
     .start:hover {{ transform: translateY(-3px); color: var(--code); background: var(--lunar-paper); }}
     .start:focus-visible {{ outline-color: var(--signal); }}
+    .auth {{ min-height: 100vh; padding: 72px 0; background: var(--paper); }}
+    .auth-grid {{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; max-width: 900px; margin: 36px auto 0; }}
+    .auth-panel {{ border: 1px solid var(--line); background: var(--panel); padding: clamp(24px, 4vw, 42px); }}
+    .auth-panel h1 {{ margin: 12px 0 10px; font: 500 clamp(34px, 5vw, 64px)/.98 var(--serif); letter-spacing: -.06em; }}
+    .auth-panel h2 {{ margin: 12px 0 8px; font: 500 30px var(--serif); letter-spacing: -.04em; }}
+    .auth-panel p {{ color: var(--muted); line-height: 1.55; }}
+    .auth-note {{ max-width: 640px; color: var(--muted); line-height: 1.55; }}
+    .auth-submit {{ width: 100%; margin-top: 24px; border: 1px solid var(--accent); padding: 14px 18px; color: var(--code); background: var(--accent); font-weight: 750; }}
+    .auth-submit:hover {{ background: var(--accent-dark); }}
+    .account {{ display: inline-flex; align-items: center; gap: 12px; color: var(--muted); }}
+    .logout {{ border: 0; padding: 0; color: var(--accent); background: transparent; font-size: 12px; }}
     .workspace {{ min-height: 100vh; padding-bottom: 72px; background: var(--paper); }}
     .workspace-head {{ display: flex; justify-content: space-between; gap: 32px; align-items: end; padding: 56px 0 32px; border-bottom: 1px solid var(--line); }}
     .workspace h1 {{ margin: 12px 0 0; font: 500 clamp(42px, 6vw, 78px)/.95 var(--serif); letter-spacing: -.06em; }}
@@ -208,9 +235,21 @@ def page(message: str = "", screen: str = "welcome", resumed_project: Project | 
     </div>
   </section>
 
+  <section class="auth" id="auth"{auth_hidden}>
+    <div class="shell">
+      <div class="topline"><span class="wordmark">ZAZOUIM</span><span class="edition">Akun lokal / {account_label}</span></div>
+      <div class="auth-grid">
+        <section class="auth-panel"><div class="panel-index">Akun lokal</div><h1>Masuk dulu.<br>Kerjaan tetap tersimpan.</h1><p class="auth-note">Akun ini hanya berlaku di komputer ini. Password tidak disimpan sebagai teks biasa.</p></section>
+        <section class="auth-panel"><h2>Masuk</h2><p>Kalau sudah pernah membuat akun di perangkat ini.</p><form method="post" action="/auth"><input type="hidden" name="action" value="auth"><input type="hidden" name="auth_action" value="login"><label class="field">Nama pengguna<input type="text" name="username" autocomplete="username" required></label><label class="field">Password<input type="password" name="password" autocomplete="current-password" required></label><button class="auth-submit" type="submit">Masuk ke workspace</button></form></section>
+        <section class="auth-panel"><h2>Daftar</h2><p>Buat profil lokal baru untuk menyimpan sesi dan project.</p><form method="post" action="/auth"><input type="hidden" name="action" value="auth"><input type="hidden" name="auth_action" value="register"><label class="field">Nama pengguna<input type="text" name="username" autocomplete="username" pattern="[a-z0-9][a-z0-9_.-]{2,31}" required></label><label class="field">Password<input type="password" name="password" autocomplete="new-password" minlength="8" required><small>Minimal 8 karakter.</small></label><button class="auth-submit" type="submit">Buat akun lokal</button></form></section>
+        {message}
+      </div>
+    </div>
+  </section>
+
   <main class="workspace" id="workspace"{workspace_hidden}>
     <div class="shell">
-      <header class="topline"><button class="back" id="back" type="button">← Halaman awal</button><span class="edition">Workspace / Setup penelitian</span></header>
+      <header class="topline"><button class="back" id="back" type="button">← Halaman awal</button><span class="edition">Workspace / Setup penelitian</span><span class="account">{account_label}{'<form method="post" action="/auth"><input type="hidden" name="action" value="auth"><input type="hidden" name="auth_action" value="logout"><button class="logout" type="submit">Keluar</button></form>' if username else ''}</span></header>
       <div class="workspace-head"><div><h1>Masukannya dulu.<br>Strukturnya menyusul.</h1></div><p class="workspace-intro">Isi bahan yang sudah ada. Bagian yang belum jelas akan ditandai untuk ditinjau.</p></div>
       {resumes}
       <form method="post" action="/run" enctype="multipart/form-data">
@@ -233,12 +272,14 @@ def page(message: str = "", screen: str = "welcome", resumed_project: Project | 
   </main>
   <script>
     const welcome = document.getElementById('welcome');
+    const auth = document.getElementById('auth');
     const workspace = document.getElementById('workspace');
     const start = document.getElementById('start');
     const back = document.getElementById('back');
     const lunar = document.querySelector('zazouim-lunar-sovereign');
-    function showWorkspace() {{ welcome.classList.add('is-leaving'); lunar?.pause(); setTimeout(() => {{ welcome.hidden = true; welcome.classList.remove('is-leaving'); workspace.hidden = false; document.querySelector('input[name=title]').focus(); window.scrollTo({{ top: 0, behavior: 'smooth' }}); }}, 240); }}
-    function showWelcome() {{ workspace.hidden = true; welcome.hidden = false; lunar?.play(); window.scrollTo({{ top: 0, behavior: 'smooth' }}); }}
+    const signedIn = {str(bool(username)).lower()};
+    function showWorkspace() {{ welcome.classList.add('is-leaving'); lunar?.pause(); setTimeout(() => {{ welcome.hidden = true; welcome.classList.remove('is-leaving'); if (signedIn) {{ workspace.hidden = false; document.querySelector('input[name=title]').focus(); }} else {{ auth.hidden = false; document.querySelector('#auth input[name=username]').focus(); }} window.scrollTo({{ top: 0, behavior: 'smooth' }}); }}, 240); }}
+    function showWelcome() {{ workspace.hidden = true; auth.hidden = true; welcome.hidden = false; lunar?.play(); window.scrollTo({{ top: 0, behavior: 'smooth' }}); }}
     start.addEventListener('click', showWorkspace);
     back.addEventListener('click', showWelcome);
     document.addEventListener('keydown', (event) => {{ if (!welcome.hidden && event.key === 'Enter' && event.target === document.body) showWorkspace(); }});
@@ -274,18 +315,65 @@ def fields(request: BaseHTTPRequestHandler) -> tuple[dict[str, str], list[str], 
     return {key: values[0] for key, values in parsed.items()}, parsed.get("skill", []), None, None
 
 
+def request_session(request: BaseHTTPRequestHandler) -> str | None:
+    cookies = SimpleCookie(request.headers.get("Cookie", ""))
+    item = cookies.get("zazouim_session")
+    return item.value if item else None
+
+
+def send_html(request: BaseHTTPRequestHandler, body: str, *, set_cookie: str | None = None, clear_cookie: bool = False) -> None:
+    encoded = body.encode("utf-8")
+    request.send_response(200)
+    request.send_header("Content-Type", "text/html; charset=utf-8")
+    request.send_header("Content-Length", str(len(encoded)))
+    if set_cookie:
+        request.send_header("Set-Cookie", set_cookie)
+    if clear_cookie:
+        request.send_header("Set-Cookie", "zazouim_session=; Max-Age=0; Path=/; HttpOnly; SameSite=Lax")
+    request.end_headers()
+    request.wfile.write(encoded)
+
+
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
-        body = page().encode()
-        self.send_response(200)
-        self.send_header("Content-Type", "text/html; charset=utf-8")
-        self.send_header("Content-Length", str(len(body)))
-        self.end_headers()
-        self.wfile.write(body)
+        projects_dir = default_projects_dir()
+        username = session_user(projects_dir, request_session(self))
+        send_html(self, page(username=username))
 
     def do_POST(self):
         data, selected, file_bytes, filename = fields(self)
         projects_dir = default_projects_dir()
+        action = data.get("action", "")
+        current_token = request_session(self)
+        current_user = session_user(projects_dir, current_token)
+        if action == "auth":
+            auth_action = data.get("auth_action", "")
+            if auth_action == "logout":
+                delete_session(projects_dir, current_token)
+                send_html(self, page(message='<section class="notice"><h2>Sesi ditutup</h2><p>Project tetap tersimpan di komputer ini.</p></section>', screen="auth"), clear_cookie=True)
+                return
+            username = data.get("username", "")
+            password = data.get("password", "")
+            try:
+                if auth_action == "register":
+                    user = register_user(projects_dir, username, password)
+                elif auth_action == "login":
+                    user = authenticate_user(projects_dir, username, password)
+                    if not user:
+                        raise ValueError("Nama pengguna atau password tidak cocok.")
+                else:
+                    raise ValueError("Aksi akun tidak dikenali.")
+                token = create_session(projects_dir, user)
+                message = f'<section class="notice"><h2>Selamat datang, {html.escape(user)}</h2><p>Sesi lokal aktif. Project berikutnya akan tersimpan untuk akun ini.</p></section>'
+                send_html(self, page(message=message, screen="workspace", username=user), set_cookie=f"zazouim_session={token}; Max-Age=2592000; Path=/; HttpOnly; SameSite=Lax")
+            except ValueError as error:
+                message = f'<section class="notice"><h2>Akun belum aktif</h2><p>{html.escape(str(error))}</p></section>'
+                send_html(self, page(message=message, screen="auth"))
+            return
+        if not current_user:
+            message = '<section class="notice"><h2>Masuk diperlukan</h2><p>Buat akun lokal atau masuk sebelum membuka workspace.</p></section>'
+            send_html(self, page(message=message, screen="auth"))
+            return
         if data.get("action") == "resume":
             slug = data.get("project_slug", "")
             candidate = (projects_dir / slug).resolve()
@@ -294,19 +382,15 @@ class Handler(BaseHTTPRequestHandler):
             else:
                 project = open_project(projects_dir, candidate)
                 message = f'<section class="notice"><h2>Project dilanjutkan</h2><p>{html.escape(project.title)}</p><p>Posisi terakhir: {html.escape(project.current_step)} · {html.escape(project.last_action)}</p></section>'
-            body = page(message, screen="workspace", resumed_project=project if candidate.exists() else None, resumed_path=candidate if candidate.exists() else None).encode()
-            self.send_response(200)
-            self.send_header("Content-Type", "text/html; charset=utf-8")
-            self.send_header("Content-Length", str(len(body)))
-            self.end_headers()
-            self.wfile.write(body)
+            body = page(message, screen="workspace", resumed_project=project if candidate.exists() else None, resumed_path=candidate if candidate.exists() else None, username=current_user)
+            send_html(self, body)
             return
         if data.get("action") == "update":
             slug = data.get("project_slug", "")
             candidate = (projects_dir / slug).resolve()
             if candidate.parent != projects_dir.resolve() or not (candidate / "project.json").exists():
                 message = '<section class="notice"><h2>Project tidak ditemukan</h2><p>Checkpoint tidak disimpan karena project tersebut tidak tersedia.</p></section>'
-                body = page(message, screen="workspace").encode()
+                body = page(message, screen="workspace", username=current_user)
             else:
                 project = load_project(candidate)
                 brainstorm = data.get("brainstorm", "")
@@ -317,12 +401,8 @@ class Handler(BaseHTTPRequestHandler):
                 save_checkpoint(projects_dir, candidate, "draft", "active", "Checkpoint disimpan", brainstorm_chars=len(brainstorm))
                 project = load_project(candidate)
                 message = f'<section class="notice"><h2>Checkpoint tersimpan</h2><p>{html.escape(project.title)}</p><p>Draft terakhir aman di {html.escape(project.current_step)}.</p></section>'
-                body = page(message, screen="workspace", resumed_project=project, resumed_path=candidate).encode()
-            self.send_response(200)
-            self.send_header("Content-Type", "text/html; charset=utf-8")
-            self.send_header("Content-Length", str(len(body)))
-            self.end_headers()
-            self.wfile.write(body)
+                body = page(message, screen="workspace", resumed_project=project, resumed_path=candidate, username=current_user)
+            send_html(self, body)
             return
         title = data.get("title", "Untitled research")
         workflow = data.get("workflow", "general")
@@ -342,12 +422,7 @@ class Handler(BaseHTTPRequestHandler):
         (path / "project.json").write_text(json.dumps(project.__dict__, indent=2, ensure_ascii=False), encoding="utf-8")
         save_checkpoint(projects_dir, path, "intake", "active", "Bahan awal disimpan", provider=provider, skill_mode=mode)
         message = f'<section class="notice"><h2>Proyek siap ditinjau</h2><p>{html.escape(str(path))}</p><p>Pemroses: {html.escape(provider)} · Mode: {html.escape(mode)} · Skill aktif: {len(selected)} · Dimatikan: {len(project.disabled_skills)}</p><h3>Yang terbaca dari masukan</h3><pre>{html.escape(json.dumps(analyze(brainstorm), indent=2, ensure_ascii=False))}</pre></section>'
-        body = page(message, screen="workspace").encode()
-        self.send_response(200)
-        self.send_header("Content-Type", "text/html; charset=utf-8")
-        self.send_header("Content-Length", str(len(body)))
-        self.end_headers()
-        self.wfile.write(body)
+        send_html(self, page(message, screen="workspace", username=current_user))
 
     def log_message(self, *_):
         pass

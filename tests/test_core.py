@@ -1,3 +1,4 @@
+from zazouim.auth import authenticate_user, create_session, register_user, session_user
 from zazouim.brainstorm import analyze
 from zazouim.database import recent_projects
 from zazouim.gui import page
@@ -38,3 +39,19 @@ def test_resume_workspace_prefills_saved_project(tmp_path):
     assert 'value="Saved Draft"' in rendered
     assert "Catatan yang harus tetap ada" in rendered
     assert 'value="update"' in rendered
+
+
+def test_local_account_registration_and_session(tmp_path):
+    username = register_user(tmp_path, "naya", "password-rahasia")
+    assert username == "naya"
+    assert authenticate_user(tmp_path, "naya", "password-rahasia") == "naya"
+    assert authenticate_user(tmp_path, "naya", "salah") is None
+    token = create_session(tmp_path, username)
+    assert session_user(tmp_path, token) == "naya"
+
+
+def test_landing_requires_account_before_workspace():
+    rendered = page()
+    assert "Buat akun lokal" in rendered
+    assert "Masuk ke workspace" in rendered
+    assert "const signedIn = false" in rendered

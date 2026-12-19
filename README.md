@@ -40,6 +40,10 @@ python -m zazouim telegram
 
 `tui` membuka workspace terminal dengan ASCII banner, menu pembuatan proyek, pemeriksaan environment, dan daftar skill.
 
+## Akun lokal dan resume
+
+Saat GUI dibuka, tombol `START` membawa pengguna ke layar `Masuk` atau `Daftar`. Akun hanya berlaku di komputer tersebut; password disimpan sebagai hash PBKDF2 dan sesi lokal bertahan 30 hari. Setelah masuk, project dan checkpoint disimpan di database SQLite lokal sehingga pekerjaan dapat dilanjutkan setelah GUI ditutup.
+
 External skill repositories are tracked in `skills/sources.yaml`. Use `scripts/sync_skills.py` to clone them into the ignored `vendor/skills` directory after reviewing licenses. Zazouim does not silently execute third-party scripts.
 
 ## Skill modes
