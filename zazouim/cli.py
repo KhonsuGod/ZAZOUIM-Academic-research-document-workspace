@@ -18,7 +18,7 @@ from .validate import validate_pdf
 def parser():
     p = argparse.ArgumentParser(prog="zazouim"); sub = p.add_subparsers(dest="command")
     init = sub.add_parser("init"); init.add_argument("--title", required=True); init.add_argument("--workflow", default="general"); init.add_argument("--projects-dir", type=Path, default=default_projects_dir())
-    sub.add_parser("gui"); sub.add_parser("tui"); sub.add_parser("doctor")
+    sub.add_parser("gui"); sub.add_parser("tui"); sub.add_parser("doctor"); sub.add_parser("telegram")
     skills = sub.add_parser("skills"); skills.add_argument("action", choices=["list", "activate-all", "reset"])
     prompt = sub.add_parser("prompt"); prompt.add_argument("project", type=Path); prompt.add_argument("--brainstorm", type=Path); prompt.add_argument("--output", type=Path)
     run = sub.add_parser("run"); run.add_argument("project", type=Path); run.add_argument("--brainstorm", type=Path); run.add_argument("--provider", choices=["codex", "openai-api", "gemini-api", "anthropic-api", "manual"], default="manual"); run.add_argument("--output", type=Path)
@@ -60,6 +60,10 @@ def main(argv=None):
             except OSError:
                 pass
         for name in ("python", "pandoc", "soffice", "pdflatex", "xelatex", "lualatex", "latexmk", "bibtex", "biber", "typst", "pdftoppm", "pdftotext", "pdfinfo", "dot", "codex"): print(f"{name}: {'PASS' if shutil.which(name) else 'NOT FOUND'}")
+        return
+    if args.command == "telegram":
+        from .telegram_bot import run
+        run()
         return
     if args.command == "tui":
         from .terminal import run_tui

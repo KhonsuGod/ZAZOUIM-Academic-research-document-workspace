@@ -11,7 +11,14 @@ from pathlib import Path
 
 from .brainstorm import analyze
 from .config import SKILLS_FILE, default_projects_dir
-from .project import create_project, load_project
+from .database import recent_projects
+from .project import (
+    Project,
+    create_project,
+    load_project,
+    open_project,
+    save_checkpoint,
+)
 from .providers import available_providers
 from .skills import DEFAULT_SKILLS, load_sources
 
@@ -51,8 +58,37 @@ def provider_options() -> str:
     )
 
 
-def page(message: str = "", screen: str = "welcome") -> str:
+def resume_cards() -> str:
+    projects = recent_projects(default_projects_dir())
+    if not projects:
+        return ""
+    cards = "".join(
+        f'''<article class="resume-item">
+          <div><h3>{html.escape(item["title"])}</h3><p>{html.escape(item["workflow"])} · {html.escape(item["current_step"])} · {html.escape(item["last_action"])}</p></div>
+          <form method="post" action="/run"><input type="hidden" name="action" value="resume"><input type="hidden" name="project_slug" value="{html.escape(item["slug"])}"><button class="resume-open" type="submit">Lanjutkan</button></form>
+        </article>'''
+        for item in projects
+    )
+    return f'<section class="resume-panel"><div class="panel-index">Project terakhir</div><h2>Lanjutkan pekerjaan</h2><div class="resume-list">{cards}</div></section>'
+
+
+def page(message: str = "", screen: str = "welcome", resumed_project: Project | None = None, resumed_path: Path | None = None) -> str:
     skills = skill_catalog()
+    resumes = resume_cards()
+    resume_title = html.escape(resumed_project.title) if resumed_project else ""
+    resume_workflow = resumed_project.workflow if resumed_project else "general"
+    workflow_values = ("sempro", "proposal", "chapter-1", "chapter-2", "chapter-3", "journal", "general")
+    workflow_options = "".join(
+        f'<option {"selected" if value == resume_workflow else ""}>{value}</option>' for value in workflow_values
+    )
+    resume_brainstorm = ""
+    if resumed_path:
+        try:
+            resume_brainstorm = html.escape((resumed_path / "brainstorm" / "raw.txt").read_text(encoding="utf-8"))
+        except OSError:
+            resume_brainstorm = ""
+    form_action = "update" if resumed_project else "create"
+    submit_label = "Simpan checkpoint" if resumed_project else "Buat proyek"
     welcome_hidden = " hidden" if screen == "workspace" else ""
     workspace_hidden = "" if screen == "workspace" else " hidden"
     return f'''<!doctype html>
@@ -124,6 +160,15 @@ def page(message: str = "", screen: str = "welcome") -> str:
     .workspace-head {{ display: flex; justify-content: space-between; gap: 32px; align-items: end; padding: 56px 0 32px; border-bottom: 1px solid var(--line); }}
     .workspace h1 {{ margin: 12px 0 0; font: 500 clamp(42px, 6vw, 78px)/.95 var(--serif); letter-spacing: -.06em; }}
     .workspace-intro {{ max-width: 350px; color: var(--muted); line-height: 1.55; }}
+    .resume-panel {{ margin: 28px 0 16px; border: 1px solid var(--line); color: var(--ink); background: var(--panel); padding: 24px 32px; }}
+    .resume-panel h2 {{ margin: 8px 0 16px; font: 500 30px var(--serif); letter-spacing: -.04em; }}
+    .resume-list {{ display: grid; gap: 8px; }}
+    .resume-item {{ display: flex; justify-content: space-between; align-items: center; gap: 20px; border-top: 1px solid var(--line); padding: 16px 0 8px; }}
+    .resume-item h3 {{ margin: 0 0 4px; font-size: 16px; }}
+    .resume-item p {{ margin: 0; color: var(--muted); font-size: 13px; }}
+    .resume-item form {{ display: block; }}
+    .resume-open {{ border: 1px solid var(--accent); padding: 12px 16px; color: var(--code); background: var(--accent); font-weight: 700; }}
+    .resume-open:hover {{ background: var(--accent-dark); }}
     .back {{ border: 0; padding: 0; color: var(--accent); background: transparent; font-size: 12px; }}
     form {{ display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, .62fr); gap: 16px; align-items: start; }}
     .panel {{ border: 1px solid var(--line); color: var(--ink); background: var(--panel); padding: clamp(24px, 3vw, 32px); }}
@@ -167,18 +212,21 @@ def page(message: str = "", screen: str = "welcome") -> str:
     <div class="shell">
       <header class="topline"><button class="back" id="back" type="button">← Halaman awal</button><span class="edition">Workspace / Setup penelitian</span></header>
       <div class="workspace-head"><div><h1>Masukannya dulu.<br>Strukturnya menyusul.</h1></div><p class="workspace-intro">Isi bahan yang sudah ada. Bagian yang belum jelas akan ditandai untuk ditinjau.</p></div>
+      {resumes}
       <form method="post" action="/run" enctype="multipart/form-data">
+        <input type="hidden" name="action" value="{form_action}">
+        {f'<input type="hidden" name="project_slug" value="{html.escape(resumed_project.slug)}">' if resumed_project else ""}
         <section class="panel"><div class="panel-index">Bagian 1 / Proyek</div><h2>Mulai proyek</h2><p>Identitas kerja untuk folder, prompt, dan keluaran dokumen.</p>
-          <label class="field">Judul penelitian<input type="text" name="title" autocomplete="off" placeholder="Contoh: Pengaruh media sosial terhadap konsentrasi belajar" required></label>
-          <label class="field">Tahap kerja<select name="workflow"><option>sempro</option><option>proposal</option><option>chapter-1</option><option>chapter-2</option><option>chapter-3</option><option>journal</option><option>general</option></select></label>
+          <label class="field">Judul penelitian<input type="text" name="title" autocomplete="off" value="{resume_title}" placeholder="Contoh: Pengaruh media sosial terhadap konsentrasi belajar" required></label>
+          <label class="field">Tahap kerja<select name="workflow">{workflow_options}</select></label>
           <label class="field">Pemroses<select name="provider">{provider_options()}</select><small>Codex bisa dipakai kalau CLI-nya tersedia; manual tetap menghasilkan prompt.</small></label>
           <label class="field">Mode skill<select name="mode"><option value="hybrid">Hybrid / bawaan + saran</option><option value="all">Semua skill terdaftar</option><option value="manual">Manual / pilihan saya</option></select></label>
         </section>
         <section class="panel"><div class="panel-index">Bagian 2 / Bahan</div><h2>Masukkan bahan</h2><p>Catatan mentah boleh berantakan. Jangan poles dulu; konteksnya lebih penting.</p>
-          <label class="field">Brainstorming<textarea name="brainstorm" placeholder="Tempel hasil diskusi dari GPT, Gemini, dosen, atau catatanmu sendiri."></textarea></label>
+          <label class="field">Brainstorming<textarea name="brainstorm" placeholder="Tempel hasil diskusi dari GPT, Gemini, dosen, atau catatanmu sendiri.">{resume_brainstorm}</textarea></label>
           <label class="field">Sumber atau pedoman kampus<input type="file" name="source_file" accept=".pdf,.docx,.bib,.md,.markdown"><small>PDF, DOCX, BIB, dan Markdown.</small></label>
         </section>
-        <section class="panel full"><div class="panel-index">Bagian 3 / Aturan kerja</div><h2>Skill aktif</h2><p>Aturan bawaan menjaga sitasi, sumber, dan hasil dokumen tetap bisa ditinjau.</p><p class="skill-summary">Bawaan aktif: research core, academic writing, citation safety, human review, dan validasi dokumen.</p><details class="skill-details"><summary>Atur skill manual</summary><div class="skill-grid">{skill_boxes(skills)}</div></details><button class="submit" type="submit">Buat proyek</button></section>
+        <section class="panel full"><div class="panel-index">Bagian 3 / Aturan kerja</div><h2>Skill aktif</h2><p>Aturan bawaan menjaga sitasi, sumber, dan hasil dokumen tetap bisa ditinjau.</p><p class="skill-summary">Bawaan aktif: research core, academic writing, citation safety, human review, dan validasi dokumen.</p><details class="skill-details"><summary>Atur skill manual</summary><div class="skill-grid">{skill_boxes(skills)}</div></details><button class="submit" type="submit">{submit_label}</button></section>
         {message}
       </form>
     </div>
@@ -237,12 +285,51 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         data, selected, file_bytes, filename = fields(self)
+        projects_dir = default_projects_dir()
+        if data.get("action") == "resume":
+            slug = data.get("project_slug", "")
+            candidate = (projects_dir / slug).resolve()
+            if candidate.parent != projects_dir.resolve() or not (candidate / "project.json").exists():
+                message = '<section class="notice"><h2>Project tidak ditemukan</h2><p>Resume dibatalkan karena project tersebut tidak tersedia.</p></section>'
+            else:
+                project = open_project(projects_dir, candidate)
+                message = f'<section class="notice"><h2>Project dilanjutkan</h2><p>{html.escape(project.title)}</p><p>Posisi terakhir: {html.escape(project.current_step)} · {html.escape(project.last_action)}</p></section>'
+            body = page(message, screen="workspace", resumed_project=project if candidate.exists() else None, resumed_path=candidate if candidate.exists() else None).encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
+        if data.get("action") == "update":
+            slug = data.get("project_slug", "")
+            candidate = (projects_dir / slug).resolve()
+            if candidate.parent != projects_dir.resolve() or not (candidate / "project.json").exists():
+                message = '<section class="notice"><h2>Project tidak ditemukan</h2><p>Checkpoint tidak disimpan karena project tersebut tidak tersedia.</p></section>'
+                body = page(message, screen="workspace").encode()
+            else:
+                project = load_project(candidate)
+                brainstorm = data.get("brainstorm", "")
+                (candidate / "brainstorm" / "raw.txt").write_text(brainstorm, encoding="utf-8")
+                project.title = data.get("title", project.title)
+                project.workflow = data.get("workflow", project.workflow)
+                (candidate / "project.json").write_text(json.dumps(project.__dict__, indent=2, ensure_ascii=False), encoding="utf-8")
+                save_checkpoint(projects_dir, candidate, "draft", "active", "Checkpoint disimpan", brainstorm_chars=len(brainstorm))
+                project = load_project(candidate)
+                message = f'<section class="notice"><h2>Checkpoint tersimpan</h2><p>{html.escape(project.title)}</p><p>Draft terakhir aman di {html.escape(project.current_step)}.</p></section>'
+                body = page(message, screen="workspace", resumed_project=project, resumed_path=candidate).encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
         title = data.get("title", "Untitled research")
         workflow = data.get("workflow", "general")
         brainstorm = data.get("brainstorm", "")
         mode = data.get("mode", "hybrid")
         provider = data.get("provider", "manual")
-        path = create_project(default_projects_dir(), title, workflow)
+        path = create_project(projects_dir, title, workflow)
         (path / "brainstorm" / "raw.txt").write_text(brainstorm, encoding="utf-8")
         if file_bytes is not None and filename:
             (path / "sources" / filename).write_bytes(file_bytes)
@@ -253,6 +340,7 @@ class Handler(BaseHTTPRequestHandler):
         project.enabled_skills = selected
         project.disabled_skills = [skill for skill in all_skills if skill not in selected]
         (path / "project.json").write_text(json.dumps(project.__dict__, indent=2, ensure_ascii=False), encoding="utf-8")
+        save_checkpoint(projects_dir, path, "intake", "active", "Bahan awal disimpan", provider=provider, skill_mode=mode)
         message = f'<section class="notice"><h2>Proyek siap ditinjau</h2><p>{html.escape(str(path))}</p><p>Pemroses: {html.escape(provider)} · Mode: {html.escape(mode)} · Skill aktif: {len(selected)} · Dimatikan: {len(project.disabled_skills)}</p><h3>Yang terbaca dari masukan</h3><pre>{html.escape(json.dumps(analyze(brainstorm), indent=2, ensure_ascii=False))}</pre></section>'
         body = page(message, screen="workspace").encode()
         self.send_response(200)

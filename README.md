@@ -10,6 +10,8 @@ Zazouim is a local application. You can run it from a terminal, open its GUI in 
 
 The opening screen uses a locally bundled Lunar Sovereign animation. It is visual identity, not a loading screen. The application stays focused on collecting research material, choosing a workflow, and checking document output.
 
+Project state is stored locally in SQLite. Zazouim keeps recent projects, checkpoints, activity history, and the last working step so closing the GUI does not reset the project. Research files remain in the project folder; generated database files and secrets are ignored by Git.
+
 ## Quick start
 
 Windows:
@@ -33,6 +35,7 @@ python -m zazouim init --title "Judul penelitian" --workflow sempro
 python -m zazouim gui
 python -m zazouim tui
 python -m zazouim skills list
+python -m zazouim telegram
 ```
 
 `tui` membuka workspace terminal dengan ASCII banner, menu pembuatan proyek, pemeriksaan environment, dan daftar skill.
@@ -54,6 +57,16 @@ zazouim validate input.pdf
 ```
 
 On Windows, Word COM export can be preferred for DOCX when available; LibreOffice is the cross-platform fallback. Every export should be followed by validation.
+
+## Telegram owner control
+
+The local Telegram adapter only reads the bot token from `ZAZOUIM_TELEGRAM_BOT_TOKEN` or a token file and never writes it to the repository. Set the owner Telegram ID before starting:
+
+```powershell
+.\start-zazouim-telegram.ps1 -AdminIds "YOUR_TELEGRAM_ID"
+```
+
+Send `/whoami` to the bot to see the numeric ID. The owner bot supports `/status`, `/projects`, `/project <slug>`, `/resume <slug>`, and `/doctor`. It uses long polling for local use; webhook deployment is reserved for the online version.
 
 ## Project assets
 

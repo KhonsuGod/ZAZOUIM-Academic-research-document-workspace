@@ -4,6 +4,10 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 .env
+*.db
+*.db-wal
+*.db-shm
+zazouim-bot.txt
 projects/*/output/
 projects/*/sources/
 vendor/skills/*
