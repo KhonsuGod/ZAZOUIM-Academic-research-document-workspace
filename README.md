@@ -40,6 +40,30 @@ python -m zazouim telegram
 
 `tui` membuka workspace terminal dengan ASCII banner, menu pembuatan proyek, pemeriksaan environment, dan daftar skill.
 
+## Cloud preview
+
+Cloud UI pertama sudah dideploy ke Vercel:
+
+- https://zazouim.vercel.app
+- https://zazouim-1ctkyvy1h-khonsugods-projects.vercel.app
+
+Web cloud berada di folder `app/` dan tetap hidup berdampingan dengan CLI Python. Status deployment dapat diperiksa di `/api/health`. Tanpa environment Supabase dan Telegram, UI tetap bisa dibuka tetapi login cloud dan bot akan menampilkan status belum dikonfigurasi.
+
+Untuk mengaktifkan data cloud:
+
+1. Buat project Supabase.
+2. Jalankan `supabase/migrations/0001_initial.sql` di SQL Editor.
+3. Tambahkan variabel dari `.env.example` ke Vercel Project Settings → Environment Variables.
+4. Redeploy project setelah environment tersimpan.
+
+Untuk mengaktifkan Telegram webhook setelah token baru tersedia:
+
+```powershell
+.\scripts\set-telegram-webhook.ps1 -WebhookUrl "https://zazouim.vercel.app/api/telegram/webhook" -Secret "SECRET_WEBHOOK_KAMU"
+```
+
+Script tidak menampilkan token. Token Telegram lama yang pernah terekspos harus direvoke melalui BotFather terlebih dahulu.
+
 ## Akun lokal dan resume
 
 Saat GUI dibuka, tombol `START` membawa pengguna ke layar `Masuk` atau `Daftar`. Akun hanya berlaku di komputer tersebut; password disimpan sebagai hash PBKDF2 dan sesi lokal bertahan 30 hari. Setelah masuk, project dan checkpoint disimpan di database SQLite lokal sehingga pekerjaan dapat dilanjutkan setelah GUI ditutup.

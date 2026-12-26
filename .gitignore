@@ -4,6 +4,10 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 .env
+.env.local
+.vercel/
+node_modules/
+.next/
 *.db
 *.db-wal
 *.db-shm
@@ -17,3 +21,5 @@ build/
 tests/output/
 tmp-convert-test/
 tests/fixtures/$out/
+
+.vercel
