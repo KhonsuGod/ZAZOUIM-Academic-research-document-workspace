@@ -49,6 +49,8 @@ Cloud UI pertama sudah dideploy ke Vercel:
 
 Web cloud berada di folder `app/` dan tetap hidup berdampingan dengan CLI Python. Status deployment dapat diperiksa di `/api/health`. Tanpa environment Supabase dan Telegram, UI tetap bisa dibuka tetapi login cloud dan bot akan menampilkan status belum dikonfigurasi.
 
+Untuk melanjutkan pengembangan di device lain, gunakan [ZAZOUIM-HANDOFF-PROMPT.md](ZAZOUIM-HANDOFF-PROMPT.md). Dokumen itu memisahkan fitur yang sudah selesai, fitur cloud yang sudah tersedia, dan pekerjaan yang masih harus dibuat.
+
 Untuk mengaktifkan data cloud:
 
 1. Buat project Supabase.
